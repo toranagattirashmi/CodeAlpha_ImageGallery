@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rashmi Toranagatti | Image Gallery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f7fb;color:#182033}
+header{padding:50px 20px;text-align:center;color:#fff;background:linear-gradient(135deg,#242b55,#6c63ff)}
+header h1{margin:0 0 8px;font-size:clamp(2rem,5vw,3.2rem)}header p{margin:0;opacity:.9}
+main{max-width:1150px;margin:auto;padding:30px 18px}
+.filters{text-align:center;margin-bottom:25px}.filters button{border:0;border-radius:24px;padding:11px 20px;margin:5px;cursor:pointer;background:#e7e9f5;color:#242b55;font-weight:700;transition:.25s}
+.filters button:hover,.filters button.active{background:#6c63ff;color:#fff;transform:translateY(-2px)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{height:220px;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;box-shadow:0 8px 24px #0002;transition:.3s;background:#ddd}
+.card:hover{transform:translateY(-6px)}.card img{width:100%;height:100%;object-fit:cover;transition:.45s}.card:hover img{transform:scale(1.08)}
+.label{position:absolute;left:0;right:0;bottom:0;padding:35px 15px 13px;color:#fff;background:linear-gradient(transparent,#000b);font-weight:700}
+.label small{font-weight:400;opacity:.85}.hidden{display:none}
+.lightbox{display:none;position:fixed;inset:0;background:#000d;z-index:10;align-items:center;justify-content:center;padding:20px}
+.lightbox.show{display:flex}.lightbox img{max-width:85%;max-height:78vh;border-radius:12px;box-shadow:0 15px 50px #0008}
+.close,.nav{position:absolute;border:0;border-radius:50%;width:48px;height:48px;background:#ffffff2b;color:#fff;font-size:25px;cursor:pointer}.close{top:20px;right:20px}.prev{left:20px}.next{right:20px}
+footer{text-align:center;padding:20px;background:#242b55;color:#fff;margin-top:20px}
+@media(max-width:600px){.card{height:190px}.nav{width:42px;height:42px}.prev{left:8px}.next{right:8px}}
+</style>
+</head>
+<body>
+<header><h1>📷 Rashmi Toranagatti's Image Gallery</h1><p>Responsive gallery with filters, hover effects and lightbox navigation</p></header>
+<main>
+<div class="filters">
+<button class="active" data-filter="all">All</button>
+<button data-filter="nature">Nature</button>
+<button data-filter="city">City</button>
+<button data-filter="people">People</button>
+</div>
+<section class="gallery" id="gallery"></section>
+</main>
+<div class="lightbox" id="lightbox" aria-hidden="true">
+<button class="close" aria-label="Close">×</button>
+<button class="nav prev" aria-label="Previous">❮</button>
+<img id="largeImage" alt="Selected gallery image">
+<button class="nav next" aria-label="Next">❯</button>
+</div>
+<footer>Created by Rashmi Toranagatti • HTML • CSS • JavaScript</footer>
+<script>
+const items=[
+["nature","Mountain Escape","mountain"],["city","City Lights","city"],
+["nature","Forest Path","forest"],["people","Portrait Moment","portrait"],
+["city","Urban View","urban"],["nature","Ocean Breeze","ocean"],
+["people","Happy Day","people"],["city","Street Stories","street"]
+];
+const gallery=document.getElementById("gallery");
+const lightbox=document.getElementById("lightbox");
+const largeImage=document.getElementById("largeImage");
+let visible=items.map((_,i)=>i), position=0;
+
+gallery.innerHTML=items.map((item,i)=>`
+<article class="card" data-index="${i}" data-category="${item[0]}">
+<img src="https://picsum.photos/seed/${item[2]}/800/600" alt="${item[1]}">
+<div class="label">${item[1]}<br><small>${item[0]}</small></div>
+</article>`).join("");
+
+function openImage(index){
+ position=visible.indexOf(index);
+ largeImage.src=document.querySelector(`[data-index="${index}"] img`).src;
+ largeImage.alt=items[index][1];
+ lightbox.classList.add("show"); lightbox.setAttribute("aria-hidden","false");
+}
+function move(step){position=(position+step+visible.length)%visible.length;openImage(visible[position]);}
+document.querySelectorAll(".card").forEach(card=>card.addEventListener("click",()=>openImage(+card.dataset.index)));
+document.querySelectorAll(".filters button").forEach(button=>button.addEventListener("click",()=>{
+ document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active")); button.classList.add("active");
+ const filter=button.dataset.filter;
+ document.querySelectorAll(".card").forEach(card=>card.classList.toggle("hidden",filter!=="all"&&card.dataset.category!==filter));
+ visible=items.map((_,i)=>i).filter(i=>filter==="all"||items[i][0]===filter);
+}));
+document.querySelector(".close").onclick=()=>{lightbox.classList.remove("show");lightbox.setAttribute("aria-hidden","true")};
+document.querySelector(".prev").onclick=()=>move(-1); document.querySelector(".next").onclick=()=>move(1);
+lightbox.onclick=e=>{if(e.target===lightbox)document.querySelector(".close").click()};
+document.onkeydown=e=>{if(!lightbox.classList.contains("show"))return;if(e.key==="Escape")document.querySelector(".close").click();if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1)};
+</script>
+</body>
+</html>
